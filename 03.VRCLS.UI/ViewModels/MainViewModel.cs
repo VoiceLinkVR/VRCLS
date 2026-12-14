@@ -980,6 +980,7 @@ namespace VRCLS.UI.ViewModels
                     .Select(t => new SteamVrOverlayTranscript
                     {
                         Source = t.Source ?? string.Empty,
+                        OriginalInTranslation1 = t.OriginalInTranslation1,
                         Original = t.Original ?? string.Empty,
                         Translation = t.Translation ?? string.Empty,
                         Translation2 = t.Translation2 ?? string.Empty,
@@ -3622,9 +3623,10 @@ namespace VRCLS.UI.ViewModels
             var displayTranslation1 = result.Translation ?? string.Empty;
             var displayTranslation2 = result.Translation2 ?? string.Empty;
             var displayTranslation3 = result.Translation3 ?? string.Empty;
-            if (isTextMode && string.IsNullOrWhiteSpace(displayTranslation1)
+            var originalInTranslation1 = isTextMode && string.IsNullOrWhiteSpace(displayTranslation1)
                 && string.IsNullOrWhiteSpace(displayTranslation2)
-                && string.IsNullOrWhiteSpace(displayTranslation3))
+                && string.IsNullOrWhiteSpace(displayTranslation3);
+            if (originalInTranslation1)
             {
                 displayTranslation1 = original;
             }
@@ -3638,6 +3640,7 @@ namespace VRCLS.UI.ViewModels
             var transcript = new TranscriptItem
             {
                 Source = resultSource,
+                OriginalInTranslation1 = originalInTranslation1,
                 Original = displayOriginalText,
                 Translation = displayTranslation1,
                 Translation2 = displayTranslation2,
@@ -4285,6 +4288,7 @@ namespace VRCLS.UI.ViewModels
                 transcript.Translation,
                 transcript.Translation2,
                 transcript.Translation3,
+                transcript.OriginalInTranslation1,
                 "main window");
         }
 
@@ -4391,6 +4395,7 @@ namespace VRCLS.UI.ViewModels
                 transcript.Translation,
                 transcript.Translation2,
                 transcript.Translation3,
+                transcript.OriginalInTranslation1,
                 "steamvr panel");
         }
 
@@ -4399,6 +4404,7 @@ namespace VRCLS.UI.ViewModels
             string? translation1,
             string? translation2,
             string? translation3,
+            bool originalInTranslation1,
             string trigger)
         {
             if (!_config.CopyBox)
@@ -4411,6 +4417,14 @@ namespace VRCLS.UI.ViewModels
             {
                 _config.CopyLanguageMask = mask;
                 PersistConfigSafe();
+            }
+
+            // Text-only rows display the source in the first translation slot.
+            // Keep translation-only copying compatible and never copy that slot twice.
+            if (originalInTranslation1 && (mask & TranscriptLanguageMask.Original) != 0)
+            {
+                original = translation1;
+                translation1 = null;
             }
 
             var text = BuildClipboardText(original, translation1, translation2, translation3, mask);
