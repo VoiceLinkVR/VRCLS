@@ -24,6 +24,8 @@ namespace VRCLS.UI.ViewModels
             set => SetField(ref _source, value);
         }
 
+        public bool OriginalInTranslation1 { get; init; }
+
         public string Original
         {
             get => _original;

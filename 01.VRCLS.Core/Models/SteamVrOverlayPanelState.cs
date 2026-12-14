@@ -97,6 +97,7 @@ namespace VRCLS.Core.Models
 
     public sealed class SteamVrOverlayTranscript
     {
+        public bool OriginalInTranslation1 { get; init; }
         public string Source { get; init; } = string.Empty;   // "Mic" / "Desktop" / etc
         public string Original { get; init; } = string.Empty;
         public string Translation { get; init; } = string.Empty;
